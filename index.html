@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <style>
+        body { margin:0; padding:20px; font-family:sans-serif; background: url('https://images.alphacoders.com') no-repeat center center fixed; background-size: cover; color:#fff; text-align:center; overflow-x:hidden; overflow-y:scroll; }
+        body::before { content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: -1; }
+        .section { background:rgba(255, 255, 255, 0.95); color:#000; padding:20px; border:6px solid #000; border-radius:25px; margin-bottom:40px; box-shadow:10px 10px 0#333; touch-action: manipulation; }
+        canvas { background:#fff; border:3px solid #000; width:100%; max-width:280px; touch-action: none; }
+        button { background:#000; color:#fff; border:none; padding:15px; font-weight:900; border-radius:10px; cursor:pointer; margin-top:10px; touch-action: manipulation; }
+        .circle-btn { width:110px; height:110px; border-radius:50%; background:#000; color:#fff; font-size:18px; border:none; font-weight:900; }
+        a.tk { display:block; background:#ff0050; color:#fff; padding:20px; border-radius:15px; font-weight:900; text-decoration:none; font-size:20px; }
+    </style>
+</head>
+<body>
+
+    <h1 style="text-shadow: 2px 2px #000;">渋谷ゲームセンター 2035</h1>
+
+    <div class="section" style="background:#000; border-color:#fff;">
+        <a href="https://www.tiktok.com" class="tk">TikTok: @emptynam4</a>
+    </div>
+
+    <!-- 1. CLICKER -->
+    <div class="section">
+        <h2>1. 10秒連打王</h2>
+        <div id="t-disp" style="visibility:hidden; font-weight:900;">残り: <span id="sec">10.0</span>秒</div>
+        <button id="clickBtn" class="circle-btn">連打！</button>
+        <p id="c-msg" style="font-weight:900; color:red;"></p>
+    </div>
+
+    <!-- 2. REFLEX -->
+    <div class="section">
+        <h2>2. 神反応テスト</h2>
+        <button id="reflexBtn" class="circle-btn" style="background:red;">待機...</button>
+        <p id="r-msg" style="font-weight:900;"></p>
+    </div>
+
+    <!-- 3. BIRD -->
+    <div class="section">
+        <h2>3. 激ムズ飛行 (Bird)</h2>
+        <canvas id="cvs" width="280" height="350"></canvas>
+        <p id="b-msg" style="font-weight:900; color:red;"></p>
+    </div>
+
+    <!-- 4. ZEN BALANCE -->
+    <div class="section">
+        <h2>4. 禅・ぴったりチャレンジ</h2>
+        <p>長押しして四角を枠に合わせろ！</p>
+        <div style="width:100px; height:100px; border:3px solid #000; margin:auto; position:relative;">
+            <div style="width:60px; height:60px; border:2px dashed #888; position:absolute; top:18px; left:18px;"></div>
+            <div id="zen-box" style="width:0; height:0; background:#000; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);"></div>
+        </div>
+        <button id="zenBtn" style="width:100%;">集中して押す (PUSH)</button>
+        <p id="zen-msg" style="font-weight:bold;"></p>
+    </div>
+
+    <!-- 5. OMIKUJI -->
+    <div class="section">
+        <h2>5. おみくじ (Fortune)</h2>
+        <div id="omikuji-box" style="font-size:40px;">?</div>
+        <button onclick="drawOmikuji()">運を試す / TRY LUCK</button>
+        <p id="o-msg" style="font-weight:bold;"></p>
+    </div>
+
+    <div style="margin-bottom:80px;">
+        <p>1 Phone. 1 Blanket. 0 Japanese.</p>
+        <button onclick="window.location.reload()" style="background:red; width:80%;">リセット / RESTART</button>
+    </div>
+
+<script>
+// CLICKER
+let c=0,ct=10,ca=false,ce=false,ci;
+const cb=document.getElementById('clickBtn'),cm=document.getElementById('c-msg');
+cb.onclick=(e)=>{ e.preventDefault(); if(ce)return; if(!ca){ca=true;document.getElementById('t-disp').style.visibility='visible';
+ci=setInterval(()=>{ct-=0.1;document.getElementById('sec').innerText=Math.max(0,ct).toFixed(1);if(ct<=0){clearInterval(ci);ce=true;cb.style.background="#888";cm.innerHTML=c>=50?"伝説！📸":"もっと早く！";}},100);}
+c++;cb.innerText=c; };
+
+// REFLEX
+const rb=document.getElementById('reflexBtn'),rm=document.getElementById('r-msg');
+let rS, rW=false, rA=false;
+rb.onclick=(e)=>{ e.preventDefault(); if(!rW && !rA){ rW=true; rb.innerText="待て..."; rb.style.background="red"; rm.innerText="";
+setTimeout(()=>{ if(rW){rA=true; rW=false; rb.style.background="lime"; rb.innerText="今！"; rS=Date.now();} }, Math.random()*3000+2000);
+} else if(rW){ rW=false; rb.innerText="早すぎ！"; rm.innerText="落ち着いて！";
+} else if(rA){ rA=false; let d=Date.now()-rS; rb.innerText=d+"ms"; rm.innerText=d<250?"神！":"普通。"; } };
+
+// BIRD
+const cvs=document.getElementById("cvs"),ctx=cvs.getContext("2d");
+let b={x:40,y:120,w:15,h:15,g:0.2,j:4,v:0},ps=[],s=0,over=false,st=false;
+function draw(){ ctx.fillStyle="white";ctx.fillRect(0,0,280,350); ctx.fillStyle="black";ctx.fillRect(b.x,b.y,b.w,b.h);
+ps.forEach(p=>{ctx.fillRect(p.x,0,40,p.t);ctx.fillRect(p.x,p.b,40,350-p.b);if(!over&&st)p.x-=2;if(p.x+40===b.x)s++;});
+ctx.font="bold 20px sans-serif";ctx.fillStyle="black";ctx.fillText("SCORE: "+s, 10, 30);
+if(st&&!over){b.v+=b.g;b.y+=b.v;if(b.y+15>350||b.y<0)over=true;ps.forEach(p=>{if(b.x+15>p.x&&b.x<p.x+40&&(b.y<p.t||b.y+15>p.b))over=true;});
+if(ps.length===0||ps[ps.length-1].x<120){let g=110,pos=Math.random()*150+50;ps.push({x:280,t:pos,b:pos+g});}}
+if(over)document.getElementById('b-msg').innerHTML=s>=5?"ファン確定！📸":"もう一回！";
+if(!over)requestAnimationFrame(draw); }
+cvs.addEventListener("touchstart",(e)=>{e.preventDefault();if(!st)st=true;if(!over)b.v=-b.j;},{passive:false}); draw();
+
+// ZEN
+let zBox=document.getElementById('zen-box'),zBtn=document.getElementById('zenBtn'),zSz=0,zI;
+zBtn.ontouchstart=(e)=>{e.preventDefault();zSz=0;zI=setInterval(()=>{zSz+=1.5;zBox.style.width=zSz+'px';zBox.style.height=zSz+'px';},20);};
+zBtn.ontouchend=()=>{clearInterval(zI);let d=Math.abs(zSz-60);document.getElementById('zen-msg').innerText=d<8?"完璧！(Perfect)":"惜しい！(Miss)";};
+
+// OMIKUJI
+function drawOmikuji(){ const f=["大吉","吉","凶"]; const m=["最強！写真撮ろう！","いい感じ！","もう一度！"];
+const i=Math.floor(Math.random()*3); document.getElementById('omikuji-box').innerText=f[i]; document.getElementById('o-msg').innerText=m[i]; }
+
+document.addEventListener('touchstart',(e)=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
+</script>
+</body>
+</html>
